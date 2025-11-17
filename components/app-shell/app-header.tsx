@@ -18,11 +18,6 @@ import { useSession, signOut } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 
-const navItems = [
-  { href: "/dashboard", label: "Dasbor" },
-  { href: "/cases", label: "Kasus" },
-];
-
 export function AppHeader() {
   const pathname = usePathname();
   const router = useRouter();
@@ -59,26 +54,6 @@ export function AppHeader() {
               RME Simulator
             </span>
           </Link>
-          <nav className="hidden gap-2 md:flex">
-            {navItems.map((item) => {
-              const isActive =
-                pathname === item.href || pathname?.startsWith(`${item.href}/`);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={cn(
-                    "rounded-full px-3 py-1.5 text-sm font-medium transition-colors",
-                    isActive
-                      ? "bg-primary/10 text-primary"
-                      : "text-muted-foreground hover:text-foreground"
-                  )}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav>
         </div>
 
         <div className="flex items-center gap-2">
@@ -92,7 +67,7 @@ export function AppHeader() {
                   aria-label="Menu pengguna"
                 >
                   <Avatar className="h-10 w-10">
-                    <AvatarImage src={session.user.image ?? undefined} />
+                    <AvatarImage src={session?.user.image ?? undefined} />
                     <AvatarFallback>{initials}</AvatarFallback>
                   </Avatar>
                 </Button>

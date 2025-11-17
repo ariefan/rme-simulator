@@ -173,7 +173,7 @@ function normalizeSimpleList(
   return list.map((value, index) => ({
     [key]: value,
     orderIndex: index,
-  }));
+  })) as any;
 }
 
 function normalizeScaffolding(

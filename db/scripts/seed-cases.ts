@@ -274,10 +274,10 @@ async function clearExistingCaseData(caseId: number) {
     .where(eq(schema.educationPoints.caseId, caseId));
 }
 
-async function insertSimpleList<T>(
+async function insertSimpleList<T, U>(
   list: T[],
-  mapFn: (item: T) => Record<string, unknown>,
-  insertFn: (values: Record<string, unknown>[]) => Promise<unknown>
+  mapFn: (item: T) => U,
+  insertFn: (values: U[]) => Promise<unknown>
 ) {
   if (!list.length) return;
   const values = list.map(mapFn);

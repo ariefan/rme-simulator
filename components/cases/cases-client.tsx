@@ -3,6 +3,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSession } from "@/lib/auth-client";
 import type { CaseWithRelations } from "@/lib/cases";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -49,6 +56,27 @@ export function CasesClient({ cases }: CasesClientProps) {
   const [isProgressLoading, setIsProgressLoading] = useState(false);
   const [progressError, setProgressError] = useState<string | null>(null);
   const hasLoadedProgress = useRef(false);
+
+  const [filterText, setFilterText] = useState("");
+  const [encounterTypeFilter, setEncounterTypeFilter] = useState<string | null>(
+    null
+  );
+
+  const encounterTypes = useMemo(() => {
+    const types = new Set(cases.map((c) => c.encounterType));
+    return Array.from(types);
+  }, [cases]);
+
+  const filteredCases = useMemo(() => {
+    return cases.filter((c) => {
+      const titleMatch = c.title
+        .toLowerCase()
+        .includes(filterText.toLowerCase());
+      const encounterMatch =
+        !encounterTypeFilter || c.encounterType === encounterTypeFilter;
+      return titleMatch && encounterMatch;
+    });
+  }, [cases, filterText, encounterTypeFilter]);
 
   const selectedCase =
     cases.find((item) => item.id === selectedCaseId) ?? cases[0] ?? null;
@@ -287,13 +315,39 @@ export function CasesClient({ cases }: CasesClientProps) {
             placeholder="Masukkan nama Anda..."
             className="mt-2 w-full border border-slate-700 bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
           />
+          <input
+            value={filterText}
+            onChange={(event) => setFilterText(event.target.value)}
+            placeholder="Cari berdasarkan judul..."
+            className="mt-2 w-full border border-slate-700 bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
+          />
+          <div className="mt-2">
+            <Select
+              value={encounterTypeFilter ?? "all"}
+              onValueChange={(value) => {
+                setEncounterTypeFilter(value === "all" ? null : value);
+              }}
+            >
+              <SelectTrigger className="w-full border-slate-700 bg-transparent text-sm focus:ring-emerald-400">
+                <SelectValue placeholder="Filter by encounter type" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Encounter Types</SelectItem>
+                {encounterTypes.map((type) => (
+                  <SelectItem key={type} value={type}>
+                    {type}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         </div>
         <div className="flex-1 overflow-hidden border border-slate-800/60 bg-slate-950/40">
           <div
             className="space-y-2 overflow-y-auto p-3"
             style={{ maxHeight: listHeight }}
           >
-            {cases.map((item) => {
+            {filteredCases.map((item) => {
               const isActive = item.id === selectedCase.id;
               return (
                 <button
@@ -308,9 +362,17 @@ export function CasesClient({ cases }: CasesClientProps) {
                   )}
                 >
                   <p className="font-semibold">{item.title}</p>
-                  <p className="text-xs text-slate-300">
-                    {item.setting} • {item.department}
-                  </p>
+                  <div className="mt-1 flex flex-wrap gap-1">
+                    <Badge variant={isActive ? "default" : "secondary"}>
+                      SKDI {item.skdiLevel}
+                    </Badge>
+                    <Badge variant={isActive ? "default" : "secondary"}>
+                      {item.department}
+                    </Badge>
+                    <Badge variant={isActive ? "default" : "secondary"}>
+                      {item.setting}
+                    </Badge>
+                  </div>
                 </button>
               );
             })}
@@ -341,38 +403,36 @@ export function CasesClient({ cases }: CasesClientProps) {
             </div>
 
             {/* Progress Indicator */}
-            <Card className="w-full max-w-sm border-white/0 bg-white shadow-md dark:bg-slate-900 dark:border-slate-800">
-              <CardContent className="space-y-1 text-sm">
+            <div className="grid w-full max-w-sm grid-cols-2 gap-x-4 gap-y-2 rounded-lg border border-slate-200 bg-white p-3 text-sm shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <div className="col-span-2 flex items-center justify-between">
+                <span className="text-muted-foreground">Mahasiswa</span>
+                <span className="font-semibold text-foreground">
+                  {studentName || session.user.name || "-"}
+                </span>
+              </div>
+              <div className="col-span-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">Mahasiswa</span>
-                  <span className="font-semibold text-foreground">
-                    {studentName || session.user.name || "-"}
+                  <span className="text-muted-foreground">Progress tab</span>
+                  <span className="font-semibold">
+                    {unlockedCount} / {caseTabs.length}
                   </span>
                 </div>
-                <div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground">Progress tab</span>
-                    <span className="font-semibold">
-                      {unlockedCount} / {caseTabs.length}
-                    </span>
-                  </div>
-                  <div className="mt-2 h-2 bg-muted">
-                    <div
-                      className="h-full bg-emerald-500 transition-[width]"
-                      style={{ width: `${progress}%` }}
-                    />
-                  </div>
+                <div className="mt-1 h-2 rounded-full bg-muted">
+                  <div
+                    className="h-full rounded-full bg-emerald-500 transition-[width]"
+                    style={{ width: `${progress}%` }}
+                  />
                 </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">Skor kuis</span>
-                  <span className="font-semibold">-</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">Profil performa</span>
-                  <Badge variant="outline">Belum dinilai</Badge>
-                </div>
-              </CardContent>
-            </Card>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-muted-foreground">Skor kuis</span>
+                <span className="font-semibold">-</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-muted-foreground">Performa</span>
+                <Badge variant="outline">Belum dinilai</Badge>
+              </div>
+            </div>
           </div>
         </div>
 

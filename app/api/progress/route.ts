@@ -26,7 +26,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Invalid caseId" }, { status: 400 });
   }
 
-  const progress = await getCaseProgress(session.session.user.id, caseId);
+  const progress = await getCaseProgress(session.session.userId, caseId);
   return NextResponse.json({ progress });
 }
 
@@ -52,7 +52,7 @@ export async function POST(request: Request) {
   }
 
   const progress = await saveCaseProgress(
-    session.session.user.id,
+    session.session.userId,
     parsed.data
   );
   return NextResponse.json({ progress });
