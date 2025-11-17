@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSession } from "@/lib/auth-client";
 import type { CaseWithRelations } from "@/lib/cases";
 import { Textarea } from "@/components/ui/textarea";
@@ -10,6 +10,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Loader2, CheckCircle2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
 
 type Prompt = {
   id: string;
@@ -29,6 +30,11 @@ type CasesClientProps = {
 
 type AnswerMap = Record<number, Record<string, string>>;
 type UnlockMap = Record<number, number>;
+type CaseProgressEntry = {
+  caseId: number;
+  answers?: Record<string, string>;
+  unlockedTabs?: number;
+};
 
 export function CasesClient({ cases }: CasesClientProps) {
   const { data: session, isPending } = useSession();
@@ -39,6 +45,10 @@ export function CasesClient({ cases }: CasesClientProps) {
   const [answers, setAnswers] = useState<AnswerMap>({});
   const [unlockedTabs, setUnlockedTabs] = useState<UnlockMap>({});
   const [studentName, setStudentName] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
+  const [isProgressLoading, setIsProgressLoading] = useState(false);
+  const [progressError, setProgressError] = useState<string | null>(null);
+  const hasLoadedProgress = useRef(false);
 
   const selectedCase =
     cases.find((item) => item.id === selectedCaseId) ?? cases[0] ?? null;
@@ -51,6 +61,71 @@ export function CasesClient({ cases }: CasesClientProps) {
   useEffect(() => {
     if (!session) return;
     setStudentName((prev) => prev || session.user.name || "");
+  }, [session]);
+
+  useEffect(() => {
+    if (!session || hasLoadedProgress.current) return;
+
+    let isMounted = true;
+    hasLoadedProgress.current = true;
+    setIsProgressLoading(true);
+
+    fetch("/api/progress")
+      .then(async (response) => {
+        if (!isMounted) return;
+        if (!response.ok) {
+          throw new Error("Failed to fetch progress");
+        }
+
+        const data = (await response.json()) as {
+          progress?: CaseProgressEntry[];
+        };
+
+        const entries = data.progress ?? [];
+
+        if (entries.length === 0) {
+          setProgressError(null);
+          return;
+        }
+
+        setAnswers((prev) => {
+          const next = { ...prev };
+          entries.forEach((entry) => {
+            if (!entry.answers) return;
+            next[entry.caseId] = {
+              ...(next[entry.caseId] ?? {}),
+              ...entry.answers,
+            };
+          });
+          return next;
+        });
+
+        setUnlockedTabs((prev) => {
+          const next = { ...prev };
+          entries.forEach((entry) => {
+            if (!entry.unlockedTabs) return;
+            next[entry.caseId] = entry.unlockedTabs;
+          });
+          return next;
+        });
+        setProgressError(null);
+      })
+      .catch((error) => {
+        if (!isMounted) return;
+        console.error("Failed to load progress", error);
+        setProgressError(
+          "Gagal memuat progres terbaru. Jawaban tetap tersimpan lokal hingga berhasil tersinkron."
+        );
+      })
+      .finally(() => {
+        if (isMounted) {
+          setIsProgressLoading(false);
+        }
+      });
+
+    return () => {
+      isMounted = false;
+    };
   }, [session]);
 
   useEffect(() => {
@@ -129,18 +204,73 @@ export function CasesClient({ cases }: CasesClientProps) {
     });
   };
 
-  const handleSaveAndNext = () => {
-    if (!canSave) return;
-    setUnlockedTabs((prev) => {
-      const currentValue = prev[selectedCase.id] ?? 1;
-      const nextValue = Math.min(
-        caseTabs.length,
-        Math.max(currentValue, activeTabIndex + 2)
+  const handleSaveAndNext = async () => {
+    if (!canSave || !selectedCase) return;
+
+    const caseId = selectedCase.id;
+    const caseAnswers = answers[caseId] ?? {};
+    const currentValue = unlockedTabs[caseId] ?? 1;
+    const nextValue = Math.min(
+      caseTabs.length,
+      Math.max(currentValue, activeTabIndex + 2)
+    );
+
+    setIsSaving(true);
+    try {
+      const response = await fetch("/api/progress", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          caseId,
+          answers: caseAnswers,
+          unlockedTabs: nextValue,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to save progress");
+      }
+
+      const payload = (await response.json()) as {
+        progress?: CaseProgressEntry;
+      };
+      const saved = payload.progress;
+
+      const unlockedFromServer =
+        saved?.unlockedTabs && saved.unlockedTabs > 0
+          ? saved.unlockedTabs
+          : nextValue;
+
+      setUnlockedTabs((prev) => ({
+        ...prev,
+        [caseId]: unlockedFromServer,
+      }));
+
+      if (saved?.answers) {
+        setAnswers((prev) => ({
+          ...prev,
+          [caseId]: {
+            ...(prev[caseId] ?? {}),
+            ...saved.answers,
+          },
+        }));
+      }
+
+      setProgressError(null);
+      toast.success("Jawaban disimpan");
+
+      if (activeTabIndex < caseTabs.length - 1) {
+        setActiveTabIndex((idx) => idx + 1);
+      }
+    } catch (error) {
+      console.error("Failed to save answers", error);
+      toast.error(
+        "Gagal menyimpan jawaban ke server. Cek koneksi lalu coba ulang."
       );
-      return { ...prev, [selectedCase.id]: nextValue };
-    });
-    if (activeTabIndex < caseTabs.length - 1) {
-      setActiveTabIndex((idx) => idx + 1);
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -298,6 +428,17 @@ export function CasesClient({ cases }: CasesClientProps) {
               <p className="text-sm font-semibold text-muted-foreground">
                 Pertanyaan scaffolding (wajib diisi sebelum lanjut)
               </p>
+              {isProgressLoading ? (
+                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <Loader2 className="h-3 w-3 animate-spin" />
+                  Menyelaraskan progres tersimpan...
+                </div>
+              ) : null}
+              {progressError ? (
+                <Alert variant="destructive">
+                  <AlertDescription>{progressError}</AlertDescription>
+                </Alert>
+              ) : null}
               {prompts.map((prompt) => (
                 <div key={prompt.id} className="space-y-2">
                   <label className="text-sm font-medium text-foreground">
@@ -318,10 +459,20 @@ export function CasesClient({ cases }: CasesClientProps) {
               <p className="text-sm text-muted-foreground">
                 Simpan jawaban untuk membuka tab berikutnya.
               </p>
-              <Button onClick={handleSaveAndNext} disabled={!canSave}>
-                {activeTabIndex === caseTabs.length - 1
-                  ? "Simpan & tandai tab selesai"
-                  : "Simpan & lanjut ke tab berikutnya"}
+              <Button
+                onClick={handleSaveAndNext}
+                disabled={!canSave || isSaving}
+              >
+                {isSaving ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Menyimpan...
+                  </>
+                ) : activeTabIndex === caseTabs.length - 1 ? (
+                  "Simpan & tandai tab selesai"
+                ) : (
+                  "Simpan & lanjut ke tab berikutnya"
+                )}
               </Button>
             </div>
           </div>
