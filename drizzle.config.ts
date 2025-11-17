@@ -1,0 +1,13 @@
+import { defineConfig } from "drizzle-kit";
+import "./db/scripts/load-env";
+
+export default defineConfig({
+  out: "./db/migrations",
+  schema: "./db/schema/index.ts",
+  dialect: "postgresql",
+  dbCredentials: {
+    url: process.env.DATABASE_URL!,
+  },
+  verbose: true,
+  strict: true,
+});

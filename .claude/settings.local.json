@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(do echo \"Checking $file...\")",
+      "Bash(node -e:*)",
+      "Bash(pnpm add:*)",
+      "Bash(pnpm db:create:*)",
+      "Bash(psql:*)",
+      "Bash(DATABASE_URL=\"postgresql://postgres:postgres@localhost:5432/rme_simulator\" pnpm db:push:*)",
+      "Bash(export DATABASE_URL=\"postgresql://postgres:postgres@localhost:5432/rme_simulator\")",
+      "Bash(PGPASSWORD=postgres psql:*)",
+      "Bash(cat:*)",
+      "Bash(pnpm db:seed:*)",
+      "Bash(env)",
+      "Bash(timeout 120 pnpm db:seed:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

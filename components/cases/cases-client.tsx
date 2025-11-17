@@ -3,24 +3,25 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSession } from "@/lib/auth-client";
 import type { CaseWithRelations } from "@/lib/cases";
-import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card, CardContent } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Loader2, CheckCircle2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const TABS = [
-  { id: "orientasi", title: "Orientasi Kasus" },
-  { id: "anamnesis", title: "Anamnesis" },
-  { id: "pemeriksaan", title: "Pemeriksaan" },
-  { id: "diagnosis", title: "Diagnosis" },
-  { id: "rencana", title: "Rencana Tatalaksana" },
-  { id: "refleksi", title: "Refleksi" },
-] as const;
+type Prompt = {
+  id: string;
+  label: string;
+};
+
+type CaseTab = {
+  id: string;
+  title: string;
+  summary: string;
+  prompts: Prompt[];
+};
 
 type CasesClientProps = {
   cases: CaseWithRelations[];
@@ -31,84 +32,45 @@ type UnlockMap = Record<number, number>;
 
 export function CasesClient({ cases }: CasesClientProps) {
   const { data: session, isPending } = useSession();
-
-  const [search, setSearch] = useState("");
   const [selectedCaseId, setSelectedCaseId] = useState<number | null>(
     cases[0]?.id ?? null
   );
   const [activeTabIndex, setActiveTabIndex] = useState(0);
   const [answers, setAnswers] = useState<AnswerMap>({});
   const [unlockedTabs, setUnlockedTabs] = useState<UnlockMap>({});
-
-  const filteredCases = useMemo(() => {
-    if (!search) return cases;
-    const term = search.toLowerCase();
-    return cases.filter(
-      (item) =>
-        item.title.toLowerCase().includes(term) ||
-        item.department.toLowerCase().includes(term) ||
-        item.setting.toLowerCase().includes(term)
-    );
-  }, [cases, search]);
+  const [studentName, setStudentName] = useState("");
 
   const selectedCase =
-    cases.find((item) => item.id === selectedCaseId) ?? filteredCases[0];
+    cases.find((item) => item.id === selectedCaseId) ?? cases[0] ?? null;
+
+  const caseTabs = useMemo(() => {
+    if (!selectedCase) return [];
+    return buildCaseTabs(selectedCase);
+  }, [selectedCase]);
 
   useEffect(() => {
-    if (!selectedCase) {
-      setSelectedCaseId(null);
-      return;
-    }
-    setActiveTabIndex(0);
+    if (!session) return;
+    setStudentName((prev) => prev || session.user.name || "");
+  }, [session]);
+
+  useEffect(() => {
+    if (!selectedCase || caseTabs.length === 0) return;
+    const promptIds = caseTabs.flatMap((tab) => tab.prompts.map((p) => p.id));
     setAnswers((prev) => {
-      if (prev[selectedCase.id]) return prev;
-      const defaults = TABS.reduce<Record<string, string>>((acc, tab) => {
-        acc[tab.id] = "";
-        return acc;
-      }, {});
-      return { ...prev, [selectedCase.id]: defaults };
+      const existing = prev[selectedCase.id] ?? {};
+      const next = { ...existing };
+      promptIds.forEach((id) => {
+        if (!(id in next)) {
+          next[id] = "";
+        }
+      });
+      return { ...prev, [selectedCase.id]: next };
     });
     setUnlockedTabs((prev) =>
       prev[selectedCase.id] ? prev : { ...prev, [selectedCase.id]: 1 }
     );
-  }, [selectedCase?.id]);
-
-  const selectedAnswers = selectedCase
-    ? answers[selectedCase.id] ?? {}
-    : {};
-  const unlockedCount = selectedCase
-    ? unlockedTabs[selectedCase.id] ?? 1
-    : 1;
-
-  const currentTab = TABS[activeTabIndex];
-  const currentAnswer = currentTab ? selectedAnswers[currentTab.id] ?? "" : "";
-
-  const handleAnswerChange = (value: string) => {
-    if (!selectedCase || !currentTab) return;
-    setAnswers((prev) => ({
-      ...prev,
-      [selectedCase.id]: {
-        ...(prev[selectedCase.id] ?? {}),
-        [currentTab.id]: value,
-      },
-    }));
-  };
-
-  const canSave =
-    currentAnswer.trim().length > 0 && Boolean(selectedCase && currentTab);
-
-  const handleSaveAndNext = () => {
-    if (!selectedCase || !currentTab || !canSave) return;
-    setUnlockedTabs((prev) => {
-      const nextCount = Math.min(TABS.length, activeTabIndex + 2);
-      const currentCount = prev[selectedCase.id] ?? 1;
-      if (nextCount <= currentCount) return prev;
-      return { ...prev, [selectedCase.id]: nextCount };
-    });
-    if (activeTabIndex < TABS.length - 1) {
-      setActiveTabIndex((idx) => idx + 1);
-    }
-  };
+    setActiveTabIndex(0);
+  }, [selectedCase?.id, caseTabs]);
 
   if (isPending) {
     return (
@@ -125,7 +87,7 @@ export function CasesClient({ cases }: CasesClientProps) {
     return (
       <Alert variant="destructive">
         <AlertDescription>
-          Silakan masuk terlebih dahulu sebelum mengakses daftar kasus.
+          Silakan masuk terlebih dahulu sebelum mengakses modul kasus.
         </AlertDescription>
       </Alert>
     );
@@ -135,59 +97,73 @@ export function CasesClient({ cases }: CasesClientProps) {
     return (
       <Alert>
         <AlertDescription>
-          Belum ada data kasus di basis data. Jalankan seeder untuk mengisi
-          contoh kasus.
+          Belum ada data kasus. Jalankan seeder untuk memasukkan contoh kasus.
         </AlertDescription>
       </Alert>
     );
   }
 
-  const listHeight = "calc(100vh - 220px)";
-  const progress = (unlockedCount / TABS.length) * 100;
+  const unlockedCount = unlockedTabs[selectedCase.id] ?? 1;
+  const progress = caseTabs.length
+    ? Math.min(100, (unlockedCount / caseTabs.length) * 100)
+    : 0;
+  const currentTab = caseTabs[activeTabIndex];
+  const currentAnswers = answers[selectedCase.id] ?? {};
+  const prompts = currentTab?.prompts ?? [];
+  const canSave =
+    prompts.length > 0 &&
+    prompts.every((prompt) => (currentAnswers[prompt.id] ?? "").trim().length > 0);
+
+  const listHeight = "calc(100vh - 240px)";
+
+  const handleAnswerChange = (promptId: string, value: string) => {
+    setAnswers((prev) => {
+      const caseAnswers = prev[selectedCase.id] ?? {};
+      return {
+        ...prev,
+        [selectedCase.id]: {
+          ...caseAnswers,
+          [promptId]: value,
+        },
+      };
+    });
+  };
+
+  const handleSaveAndNext = () => {
+    if (!canSave) return;
+    setUnlockedTabs((prev) => {
+      const currentValue = prev[selectedCase.id] ?? 1;
+      const nextValue = Math.min(
+        caseTabs.length,
+        Math.max(currentValue, activeTabIndex + 2)
+      );
+      return { ...prev, [selectedCase.id]: nextValue };
+    });
+    if (activeTabIndex < caseTabs.length - 1) {
+      setActiveTabIndex((idx) => idx + 1);
+    }
+  };
 
   return (
-    <div className="flex flex-col gap-6 lg:flex-row">
-      <aside className="w-full rounded-3xl bg-slate-900 p-6 text-slate-100 lg:max-w-sm">
-        <div className="space-y-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.35em] text-slate-500">
-              RME SIMULATOR
-            </p>
-            <h2 className="text-2xl font-bold text-white">
-              Bank Kasus Klinik
-            </h2>
-          </div>
-          <Card className="bg-slate-950/50 text-slate-100">
-            <CardContent className="space-y-2 p-4">
-              <p className="text-xs uppercase tracking-wide text-slate-400">
-                Profil Peserta
-              </p>
-              <p className="text-sm font-semibold">
-                {session.user.name ?? "Koas"}
-              </p>
-              <p className="text-xs text-slate-400">
-                {session.user.email ?? "email@kampus.ac.id"}
-              </p>
-            </CardContent>
-          </Card>
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-              Daftar Kasus
-            </p>
-            <Input
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Cari judul atau departemen..."
-              className="mt-2 border-none bg-slate-800/80 text-slate-100 placeholder:text-slate-400"
-            />
-          </div>
+    <div className="flex min-h-[70vh] gap-6 text-slate-900 dark:text-slate-100">
+      <aside className="flex w-[300px] flex-col bg-slate-900 text-slate-100 shadow dark:bg-slate-900/90">
+        <div className="bg-slate-950/60 p-4">
+          <label className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+            Daftar Kasus
+          </label>
+          <input
+            value={studentName}
+            onChange={(event) => setStudentName(event.target.value)}
+            placeholder="Masukkan nama Anda..."
+            className="mt-2 w-full border border-slate-700 bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
+          />
         </div>
-        <ScrollArea
-          className="mt-5 pr-3"
-          style={{ height: listHeight }}
-        >
-          <div className="space-y-3">
-            {filteredCases.map((item) => {
+        <div className="flex-1 overflow-hidden border border-slate-800/60 bg-slate-950/40">
+          <div
+            className="space-y-2 overflow-y-auto p-3"
+            style={{ maxHeight: listHeight }}
+          >
+            {cases.map((item) => {
               const isActive = item.id === selectedCase.id;
               return (
                 <button
@@ -195,158 +171,270 @@ export function CasesClient({ cases }: CasesClientProps) {
                   type="button"
                   onClick={() => setSelectedCaseId(item.id)}
                   className={cn(
-                    "w-full rounded-2xl border px-4 py-3 text-left transition",
+                    "w-full border px-3 py-2 text-left text-sm transition",
                     isActive
-                      ? "border-emerald-400 bg-emerald-200/20 text-white"
-                      : "border-transparent bg-slate-800/60 hover:bg-slate-800/80"
+                      ? "border-emerald-300 bg-emerald-100 text-emerald-900"
+                      : "border-transparent bg-transparent text-slate-100 hover:bg-slate-800/80"
                   )}
                 >
-                  <p className="text-sm font-semibold">{item.title}</p>
+                  <p className="font-semibold">{item.title}</p>
                   <p className="text-xs text-slate-300">
-                    {item.department} • {item.setting}
+                    {item.setting} • {item.department}
                   </p>
-                  <div className="mt-2 flex flex-wrap gap-1">
-                    <Badge variant="outline" className="border-slate-600">
-                      SKDI {item.skdiLevel ?? "-"}
-                    </Badge>
-                    <Badge variant="outline" className="border-slate-600">
-                      {item.difficulty}
-                    </Badge>
-                  </div>
                 </button>
               );
             })}
           </div>
-        </ScrollArea>
+        </div>
       </aside>
 
-      <section className="flex-1 rounded-3xl bg-white p-6 shadow-2xl ring-1 ring-slate-100 dark:bg-slate-950 dark:ring-slate-800">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-          <div className="space-y-2">
-            <p className="text-sm text-muted-foreground">
-              {selectedCase.department} • {selectedCase.setting}
-            </p>
-            <h1 className="text-3xl font-bold text-slate-900 dark:text-white">
-              {selectedCase.title}
-            </h1>
-            <div className="flex flex-wrap gap-2">
-              <Badge>SKDI {selectedCase.skdiLevel ?? "-"}</Badge>
-              {selectedCase.skdiCondition ? (
-                <Badge variant="outline">{selectedCase.skdiCondition}</Badge>
-              ) : null}
-              <Badge variant="outline">{selectedCase.difficulty}</Badge>
-              <Badge variant="outline">{selectedCase.encounterType}</Badge>
-            </div>
-          </div>
-          <div className="w-full rounded-2xl border bg-muted/40 p-4 text-sm lg:max-w-sm">
-            <div className="flex items-center justify-between">
-              <span className="font-semibold text-muted-foreground">
-                Progres Tab
-              </span>
-              <span className="text-xs text-muted-foreground">
-                {unlockedCount}/{TABS.length}
-              </span>
-            </div>
-            <div className="mt-2 h-2 rounded-full bg-muted">
-              <div
-                className="h-full rounded-full bg-emerald-500 transition-[width]"
-                style={{ width: `${progress}%` }}
-              />
-            </div>
-            <div className="mt-3 flex flex-wrap gap-1">
-              {TABS.map((tab, idx) => {
-                const status =
-                  idx + 1 < unlockedCount
-                    ? "done"
-                    : idx + 1 === unlockedCount
-                    ? "current"
-                    : "locked";
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => status !== "locked" && setActiveTabIndex(idx)}
-                    disabled={status === "locked"}
-                    className={cn(
-                      "flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-semibold transition",
-                      status === "done" && "border-emerald-300 bg-emerald-50 text-emerald-800",
-                      status === "current" && "border-primary bg-primary/10 text-primary",
-                      status === "locked" && "border-muted text-muted-foreground/70"
-                    )}
-                  >
-                    {status === "done" ? (
-                      <CheckCircle2 className="h-3.5 w-3.5" />
-                    ) : (
-                      <span className="text-[10px]">{idx + 1}</span>
-                    )}
-                    {tab.title}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-6 space-y-4 rounded-2xl border bg-muted/20 p-4">
-          <div className="space-y-2 text-sm leading-relaxed text-muted-foreground">
-            <p>
-              <span className="font-semibold text-foreground">
-                Sinopsis:
-              </span>{" "}
-              {selectedCase.synopsis}
-            </p>
-            <p>
-              <span className="font-semibold text-foreground">
-                Keluhan utama:
-              </span>{" "}
-              {selectedCase.chiefComplaint}
-            </p>
-            {selectedCase.workingDiagnosis ? (
-              <p>
-                <span className="font-semibold text-foreground">
-                  Diagnosis kerja:
-                </span>{" "}
-                {selectedCase.workingDiagnosis}
+      <section className="flex flex-1 flex-col gap-6">
+        {/* Case Header */}
+        <div>
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+            <div className="flex-1 space-y-2">
+              <h1 className="text-3xl font-semibold">
+                {selectedCase.title}
+              </h1>
+              <p className="text-sm text-muted-foreground">
+                {selectedCase.setting} • {selectedCase.department}
               </p>
-            ) : null}
+              <div className="flex flex-wrap gap-2 text-xs">
+                <Badge variant="outline">
+                  SKDI {selectedCase.skdiLevel ?? "-"}
+                </Badge>
+                {selectedCase.skdiCondition ? (
+                  <Badge variant="outline">{selectedCase.skdiCondition}</Badge>
+                ) : null}
+                <Badge variant="outline">{selectedCase.difficulty}</Badge>
+              </div>
+            </div>
+
+            {/* Progress Indicator */}
+            <Card className="w-full max-w-sm border-white/0 bg-white shadow-md dark:bg-slate-900 dark:border-slate-800">
+              <CardContent className="space-y-1 text-sm">
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground">Mahasiswa</span>
+                  <span className="font-semibold text-foreground">
+                    {studentName || session.user.name || "-"}
+                  </span>
+                </div>
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">Progress tab</span>
+                    <span className="font-semibold">
+                      {unlockedCount} / {caseTabs.length}
+                    </span>
+                  </div>
+                  <div className="mt-2 h-2 bg-muted">
+                    <div
+                      className="h-full bg-emerald-500 transition-[width]"
+                      style={{ width: `${progress}%` }}
+                    />
+                  </div>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground">Skor kuis</span>
+                  <span className="font-semibold">-</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground">Profil performa</span>
+                  <Badge variant="outline">Belum dinilai</Badge>
+                </div>
+              </CardContent>
+            </Card>
           </div>
         </div>
 
-        <div className="mt-6 space-y-6">
-          <Card>
-            <CardContent className="space-y-4 p-6">
-              <div>
-                <p className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-                  Tab {activeTabIndex + 1} dari {TABS.length}
-                </p>
-                <h2 className="text-2xl font-bold text-foreground">
-                  {currentTab.title}
-                </h2>
-              </div>
-              <Textarea
-                value={currentAnswer}
-                onChange={(event) => handleAnswerChange(event.target.value)}
-                placeholder="Tuliskan jawaban Anda..."
-                className="min-h-[160px]"
-              />
+        <div className="flex flex-wrap gap-2">
+          {caseTabs.map((tab, idx) => {
+            const status =
+              idx + 1 < unlockedCount
+                ? "done"
+                : idx + 1 === unlockedCount
+                  ? "current"
+                  : "locked";
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => status !== "locked" && setActiveTabIndex(idx)}
+                disabled={status === "locked"}
+                className={cn(
+                  "flex items-center gap-2 border px-4 py-2 text-sm font-medium",
+                  status === "done" &&
+                  "border-emerald-400 bg-emerald-50 text-emerald-800",
+                  status === "current" &&
+                  "border-emerald-500 bg-emerald-100 text-emerald-800",
+                  status === "locked" &&
+                  "border-muted text-muted-foreground cursor-not-allowed"
+                )}
+              >
+                {status === "done" ? (
+                  <CheckCircle2 className="h-4 w-4" />
+                ) : (
+                  <span className="text-xs">{idx + 1}</span>
+                )}
+                {tab.title}
+              </button>
+            );
+          })}
+        </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-sm text-muted-foreground">
-                  Lengkapi jawaban untuk membuka tab berikutnya.
-                </p>
-                <Button
-                  onClick={handleSaveAndNext}
-                  disabled={!canSave}
-                >
-                  {activeTabIndex === TABS.length - 1
-                    ? "Simpan & tandai selesai"
-                    : "Simpan & lanjut ke tab berikutnya"}
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
+        <div className="flex-1 bg-white p-6 shadow-sm ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-800">
+          <div className="space-y-4">
+            <div>
+              <p className="text-sm font-semibold text-muted-foreground">
+                {currentTab?.title}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Tab {activeTabIndex + 1} dari {caseTabs.length}
+              </p>
+            </div>
+            <div className="bg-slate-50 p-4 text-sm leading-relaxed text-slate-600 dark:bg-slate-800 dark:text-slate-200">
+              {currentTab?.summary}
+            </div>
+            <div className="space-y-4">
+              <p className="text-sm font-semibold text-muted-foreground">
+                Pertanyaan scaffolding (wajib diisi sebelum lanjut)
+              </p>
+              {prompts.map((prompt) => (
+                <div key={prompt.id} className="space-y-2">
+                  <label className="text-sm font-medium text-foreground">
+                    {prompt.label}
+                  </label>
+                  <Textarea
+                    value={currentAnswers[prompt.id] ?? ""}
+                    onChange={(event) =>
+                      handleAnswerChange(prompt.id, event.target.value)
+                    }
+                    placeholder="Tuliskan jawaban Anda..."
+                    className="min-h-[90px] resize-y bg-white dark:bg-slate-950 dark:text-slate-50 dark:border-slate-800"
+                  />
+                </div>
+              ))}
+            </div>
+            <div className="flex items-center justify-between">
+              <p className="text-sm text-muted-foreground">
+                Simpan jawaban untuk membuka tab berikutnya.
+              </p>
+              <Button onClick={handleSaveAndNext} disabled={!canSave}>
+                {activeTabIndex === caseTabs.length - 1
+                  ? "Simpan & tandai tab selesai"
+                  : "Simpan & lanjut ke tab berikutnya"}
+              </Button>
+            </div>
+          </div>
         </div>
       </section>
     </div>
   );
+}
+
+type TabBlueprint = {
+  id: string;
+  title: string;
+  summaryField: keyof CaseWithRelations | "synopsis";
+  fallbackPrompts: string[];
+  promptQuota?: number;
+};
+
+const TAB_BLUEPRINT: TabBlueprint[] = [
+  {
+    id: "tab1",
+    title: "Pembukaan: Keluhan Utama & Data Dasar",
+    summaryField: "chiefComplaint",
+    fallbackPrompts: [
+      "Apa faktor utama yang perlu segera Anda identifikasi dari keluhan utama pasien?",
+      "Data anamnesis dasar apa yang perlu digali untuk memahami risiko pasien?",
+    ],
+  },
+  {
+    id: "tab2",
+    title: "Anamnesis Lengkap",
+    summaryField: "synopsis",
+    fallbackPrompts: [
+      "Sebutkan pertanyaan lanjutan yang ingin Anda ajukan pada pasien.",
+      "Faktor risiko apa yang relevan dari riwayat pasien?",
+    ],
+  },
+  {
+    id: "tab3",
+    title: "Pemeriksaan Fisik",
+    summaryField: "keyExamFindings",
+    fallbackPrompts: [
+      "Pemeriksaan fisik apa yang harus diprioritaskan?",
+      "Interpretasikan kemungkinan temuan penting dari pemeriksaan fisik.",
+    ],
+  },
+  {
+    id: "tab4",
+    title: "Pemeriksaan Penunjang",
+    summaryField: "keyLabResults",
+    fallbackPrompts: [
+      "Pemeriksaan penunjang apa yang akan Anda minta dan mengapa?",
+      "Bagaimana hasil pemeriksaan tersebut memengaruhi diagnosis Anda?",
+    ],
+  },
+  {
+    id: "tab5",
+    title: "Rencana Tata Laksana",
+    summaryField: "managementSummary",
+    fallbackPrompts: [
+      "Rencana terapi apa yang Anda susun untuk 24 jam ke depan?",
+      "Poin edukasi penting apa yang perlu disampaikan kepada pasien?",
+    ],
+  },
+  {
+    id: "tab6",
+    title: "Refleksi & Umpan Balik",
+    summaryField: "dischargeSummary",
+    fallbackPrompts: [
+      "Apa pembelajaran utama dari penatalaksanaan kasus ini?",
+      "Langkah perbaikan apa yang akan Anda lakukan untuk kasus serupa?",
+    ],
+  },
+];
+
+function buildCaseTabs(caseData: CaseWithRelations): CaseTab[] {
+  const scaffoldingPrompts = caseData.scaffoldingSteps
+    .filter((step) => !step.timelineDayId && step.prompt?.trim())
+    .sort((a, b) => a.orderIndex - b.orderIndex)
+    .map((step) => step.prompt.trim());
+
+  let cursor = 0;
+
+  return TAB_BLUEPRINT.map((blueprint) => {
+    const quota = blueprint.promptQuota ?? 2;
+    const slice = scaffoldingPrompts.slice(cursor, cursor + quota);
+    if (slice.length) {
+      cursor += slice.length;
+    }
+
+    const labels = slice.length ? slice : blueprint.fallbackPrompts;
+    const summary = getSummaryText(caseData, blueprint.summaryField);
+
+    return {
+      id: blueprint.id,
+      title: blueprint.title,
+      summary,
+      prompts: labels.map((label, idx) => ({
+        id: `case-${caseData.id}-${blueprint.id}-${idx}`,
+        label,
+      })),
+    };
+  });
+}
+
+function getSummaryText(
+  caseData: CaseWithRelations,
+  field: keyof CaseWithRelations | "synopsis"
+) {
+  if (field === "synopsis") {
+    return caseData.synopsis;
+  }
+  const value = caseData[field];
+  return typeof value === "string" && value.trim().length > 0
+    ? value
+    : caseData.synopsis;
 }

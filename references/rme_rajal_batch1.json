@@ -1,0 +1,686 @@
+[
+  {
+    "case_id": "RME-01",
+    "title": "Pusing di Antara Tumpukan Laporan (Poli RS)",
+    "setting": "Poli RS",
+    "department": "IPD",
+    "skdi_condition": "Hipertensi esensial",
+    "skdi_level": "4A",
+    "difficulty": "Ringan",
+    "chief_complaint": "Pusing berulang sejak 1 bulan.",
+    "synopsis": "Perempuan 50 tahun dengan riwayat hipertensi 3 tahun, minum obat tidak teratur, keluhan pusing seperti kepala berat terutama saat stres di kantor. Tidak ada kelemahan anggota gerak, bicara pelo, atau nyeri dada. Riwayat keluarga stroke dan hipertensi positif. Overweight, jarang olahraga, banyak konsumsi makanan asin.",
+    "key_exam_findings": "TD 158/96 mmHg, nadi 86, IMT overweight, jantung dan paru normal, tidak ada defisit neurologis fokal.",
+    "key_lab_results": "Profil lipid: LDL 140 mg/dL, trigliserida 180 mg/dL; Gula puasa 102 mg/dL; fungsi ginjal normal.",
+    "working_diagnosis": "Hipertensi esensial derajat 2 tanpa komplikasi organ target akut.",
+    "differential_diagnoses": [
+      "Sakit kepala tipe tegang",
+      "Migrain tanpa aura"
+    ],
+    "management_summary": "Edukasi hipertensi dan faktor risiko kardiovaskular, memulai/mengoptimalkan antihipertensi, anjurkan diet rendah garam, aktivitas fisik teratur, manajemen stres, dan kontrol terjadwal untuk monitoring TD dan efek samping obat.",
+    "red_flags_clinical": [
+      "Pusing disertai kelemahan satu sisi tubuh",
+      "Gangguan bicara atau penurunan kesadaran",
+      "Nyeri dada atau sesak napas mendadak"
+    ],
+    "learning_objectives": [
+      "Mengidentifikasi hipertensi esensial berdasarkan anamnesis, PF, dan data sederhana.",
+      "Menilai faktor risiko kardiovaskular tambahan dan menjelaskan dampak jangka panjang hipertensi.",
+      "Menyusun rencana tatalaksana farmakologis dan nonfarmakologis di layanan rawat jalan."
+    ],
+    "scaffolding_steps": [
+      {
+        "step_id": "S1",
+        "stage": "initial_presentation",
+        "tab": "Keluhan Utama & Data Demografis",
+        "prompt_student": [
+          "Apa kemungkinan diagnosis awal yang Anda pertimbangkan?",
+          "Data anamnesis tambahan apa yang ingin Anda gali untuk memperkuat atau menyingkirkan dugaan Anda?"
+        ],
+        "expected_focus": "Menggali riwayat hipertensi, pola pusing, obat yang digunakan, dan faktor risiko kardiovaskular.",
+        "unlocks_next_tab": "Anamnesis Lengkap"
+      },
+      {
+        "step_id": "S2",
+        "stage": "anamnesis_detail",
+        "tab": "Anamnesis Lengkap",
+        "prompt_student": [
+          "Setelah melihat anamnesis lengkap, apa ringkasan masalah utama pasien (problem representation)?",
+          "Pemeriksaan fisik apa yang wajib dilakukan pada pasien ini?"
+        ],
+        "expected_focus": "Merangkum masalah kronik, memilih pemeriksaan fisik fokus kardiovaskular dan neurologis.",
+        "unlocks_next_tab": "Pemeriksaan Fisik"
+      },
+      {
+        "step_id": "S3",
+        "stage": "physical_exam",
+        "tab": "Pemeriksaan Fisik",
+        "prompt_student": [
+          "Apakah data pemeriksaan fisik sudah cukup? Adakah PF yang perlu dilengkapi?",
+          "Pemeriksaan penunjang apa yang paling relevan pada kunjungan ini?"
+        ],
+        "expected_focus": "Menilai kecukupan PF, memilih lab sederhana untuk stratifikasi risiko.",
+        "unlocks_next_tab": "Penunjang"
+      },
+      {
+        "step_id": "S4",
+        "stage": "investigation",
+        "tab": "Pemeriksaan Penunjang",
+        "prompt_student": [
+          "Dengan data penunjang yang tersedia, apa diagnosis kerja Anda?",
+          "Adakah diagnosis banding lain yang masih mungkin?"
+        ],
+        "expected_focus": "Menegakkan hipertensi esensial, menyadari risiko jangka panjang.",
+        "unlocks_next_tab": "Rencana Tata Laksana"
+      },
+      {
+        "step_id": "S5",
+        "stage": "management_and_reflection",
+        "tab": "Tata Laksana & Refleksi",
+        "prompt_student": [
+          "Susun rencana tata laksana (obat, non-obat, dan follow up) untuk pasien ini.",
+          "Jika Anda mengulang kasus ini, apa yang akan Anda gali atau lakukan secara berbeda?"
+        ],
+        "expected_focus": "Menyusun rencana menyeluruh dan refleksi praktik klinis.",
+        "unlocks_next_tab": "Kuis & Feedback"
+      }
+    ],
+    "quiz_items": [
+      {
+        "quiz_id": "Q1",
+        "type": "single_best_answer",
+        "question": "Pemeriksaan penunjang paling dasar dan relevan untuk stratifikasi risiko kardiovaskular pasien ini adalah:",
+        "options": {
+          "A": "CT-scan kepala",
+          "B": "Profil lipid dan fungsi ginjal",
+          "C": "EEG",
+          "D": "D-dimer"
+        },
+        "correct_option": "B",
+        "explanation": "Pada hipertensi kronik tanpa gejala neurologis akut, profil lipid dan fungsi ginjal penting untuk stratifikasi risiko dan pemilihan obat."
+      },
+      {
+        "quiz_id": "Q2",
+        "type": "single_best_answer",
+        "question": "Target edukasi terpenting pada kunjungan pertama adalah:",
+        "options": {
+          "A": "Menjelaskan detail semua komplikasi langka hipertensi",
+          "B": "Menekankan pentingnya kepatuhan obat dan kontrol teratur",
+          "C": "Melarang pasien bekerja di kantor",
+          "D": "Menganjurkan pemeriksaan CT-scan rutin"
+        },
+        "correct_option": "B",
+        "explanation": "Pada kontak pertama, fokus pada kepatuhan terapi dan kontrol rutin lebih berdampak dibanding penjelasan yang terlalu kompleks."
+      },
+      {
+        "quiz_id": "Q3",
+        "type": "single_best_answer",
+        "question": "Red flag yang menuntut rujukan gawat darurat segera adalah:",
+        "options": {
+          "A": "Pusing ringan setelah bangun tidur",
+          "B": "TD 140/90 mmHg stabil",
+          "C": "Pusing mendadak dengan kelemahan satu sisi dan bicara pelo",
+          "D": "Nyeri otot ringan setelah olahraga"
+        },
+        "correct_option": "C",
+        "explanation": "Pusing mendadak dengan defisit neurologis fokal mengarah ke kemungkinan stroke dan membutuhkan penanganan emergensi."
+      }
+    ]
+  },
+
+  {
+    "case_id": "RME-02",
+    "title": "Perut yang Protes di Tengah Kesibukan (Puskesmas)",
+    "setting": "Puskesmas",
+    "department": "IPD",
+    "skdi_condition": "Gastritis/dispepsia non komplikata",
+    "skdi_level": "4A",
+    "difficulty": "Ringan",
+    "chief_complaint": "Nyeri ulu hati sejak 2 minggu.",
+    "synopsis": "Laki-laki 28 tahun, pekerja start-up, sering telat makan, suka kopi dan makanan pedas, mengeluh perih di ulu hati yang membaik setelah makan. Tidak ada muntah darah, BAB hitam, penurunan BB, atau disfagia.",
+    "key_exam_findings": "Keadaan umum baik, TD 120/78, nadi 80, abdomen datar, nyeri tekan ringan epigastrium tanpa defense.",
+    "key_lab_results": "Belum dilakukan; tidak ada tanda bahaya GI.",
+    "working_diagnosis": "Dispepsia/gastritis non komplikata tanpa tanda bahaya.",
+    "differential_diagnoses": [
+      "GERD",
+      "Ulkus peptikum",
+      "Dispepsia akibat OAINS"
+    ],
+    "management_summary": "Terapi simptomatik (antasida/PPI jangka pendek), modifikasi diet (hindari kopi, pedas, telat makan), hindari OAINS, edukasi tanda bahaya GI dan rencana follow up bila keluhan menetap.",
+    "red_flags_clinical": [
+      "Muntah darah",
+      "BAB hitam",
+      "Penurunan berat badan yang tidak dapat dijelaskan",
+      "Disfagia progresif"
+    ],
+    "learning_objectives": [
+      "Membedakan dispepsia dengan dan tanpa tanda bahaya.",
+      "Merencanakan tata laksana awal dispepsia di layanan primer.",
+      "Memberi edukasi pola makan dan gaya hidup pada pasien dengan gastritis/dispepsia."
+    ],
+    "scaffolding_steps": [
+      {
+        "step_id": "S1",
+        "stage": "initial_presentation",
+        "tab": "Keluhan Utama",
+        "prompt_student": [
+          "Apa tiga kemungkinan diagnosis utama dari keluhan nyeri ulu hati ini?",
+          "Tanda bahaya saluran cerna apa yang perlu Anda tanyakan?"
+        ],
+        "expected_focus": "Menjaring kemungkinan PUD, GERD, kanker lambung, dan menilai red flag GI.",
+        "unlocks_next_tab": "Anamnesis Lengkap"
+      },
+      {
+        "step_id": "S2",
+        "stage": "anamnesis_detail",
+        "tab": "Anamnesis Lengkap",
+        "prompt_student": [
+          "Setelah membaca anamnesis lengkap, apakah Anda menemukan tanda bahaya?",
+          "Bagaimana Anda merangkum masalah pasien ini dalam 1–2 kalimat?"
+        ],
+        "expected_focus": "Identifikasi ketiadaan red flag, menyusun problem representation.",
+        "unlocks_next_tab": "Pemeriksaan Fisik"
+      },
+      {
+        "step_id": "S3",
+        "stage": "physical_exam",
+        "tab": "Pemeriksaan Fisik",
+        "prompt_student": [
+          "Apakah ada temuan PF yang mengubah dugaan diagnosis Anda?",
+          "Apakah pada kasus ini perlu pemeriksaan penunjang segera? Jelaskan alasan."
+        ],
+        "expected_focus": "Menentukan kapan lab/imaging diperlukan vs bisa ditunda.",
+        "unlocks_next_tab": "Penunjang & Tata Laksana"
+      },
+      {
+        "step_id": "S4",
+        "stage": "management_and_reflection",
+        "tab": "Tata Laksana & Refleksi",
+        "prompt_student": [
+          "Tuliskan rencana terapi dan edukasi untuk pasien ini.",
+          "Apa indikator keberhasilan terapi yang akan Anda nilai pada kunjungan berikutnya?"
+        ],
+        "expected_focus": "Rencana terapi praktis dan indikator evaluasi.",
+        "unlocks_next_tab": "Kuis & Feedback"
+      }
+    ],
+    "quiz_items": [
+      {
+        "quiz_id": "Q1",
+        "type": "single_best_answer",
+        "question": "Pada pasien ini, indikasi utama untuk dilakukan endoskopi segera adalah:",
+        "options": {
+          "A": "Nyeri epigastrium ringan tanpa gejala lain",
+          "B": "Keluhan baru 2 minggu",
+          "C": "Penurunan berat badan tidak disengaja dan anemia",
+          "D": "Suka makan pedas"
+        },
+        "correct_option": "C",
+        "explanation": "Penurunan BB dan anemia adalah red flag yang mengindikasikan perlunya endoskopi segera."
+      },
+      {
+        "quiz_id": "Q2",
+        "type": "single_best_answer",
+        "question": "Pilihan tatalaksana paling tepat pada kunjungan ini:",
+        "options": {
+          "A": "Memberikan antibiotik spektrum luas",
+          "B": "Memberikan PPI/antasida dan edukasi diet",
+          "C": "Merujuk langsung untuk operasi",
+          "D": "Tidak perlu terapi dan tidak perlu edukasi"
+        },
+        "correct_option": "B",
+        "explanation": "Dispepsia tanpa red flag umumnya ditangani secara konservatif dengan obat simptomatik dan modifikasi gaya hidup."
+      },
+      {
+        "quiz_id": "Q3",
+        "type": "single_best_answer",
+        "question": "Pernyataan yang paling tepat tentang penggunaan OAINS pada pasien ini:",
+        "options": {
+          "A": "Aman digunakan rutin karena pasien masih muda",
+          "B": "Tidak berhubungan dengan keluhan dispepsia",
+          "C": "Dapat memperberat gejala dispepsia dan sebaiknya dihindari",
+          "D": "Wajib diberikan untuk mengurangi nyeri ulu hati"
+        },
+        "correct_option": "C",
+        "explanation": "OAINS dapat mengiritasi mukosa lambung dan memperberat keluhan dispepsia."
+      }
+    ]
+  },
+
+  {
+    "case_id": "RME-03",
+    "title": "Gula Darah yang Pelan-Pelan Naik (Puskesmas)",
+    "setting": "Puskesmas",
+    "department": "IPD",
+    "skdi_condition": "Diabetes melitus tipe 2",
+    "skdi_level": "4A",
+    "difficulty": "Sedang",
+    "chief_complaint": "Sering haus, sering BAK, dan berat badan menurun.",
+    "synopsis": "Laki-laki 52 tahun, mengeluh poliuria, polidipsia, dan penurunan BB 3 kg dalam 3 bulan. Cepat lelah saat bekerja. Ada riwayat keluarga DM. Jarang olahraga, pola makan tinggi karbohidrat dan manis. Tidak ada nyeri dada atau sesak.",
+    "key_exam_findings": "Keadaan umum baik, TD 138/86, IMT overweight, tidak ada defisit neurologis, tidak ada luka kaki berat.",
+    "key_lab_results": "GDP 165 mg/dL, GD 2 jam pp 250 mg/dL, HbA1c 8,1%, fungsi ginjal normal.",
+    "working_diagnosis": "Diabetes melitus tipe 2 baru terdiagnosis tanpa komplikasi akut.",
+    "differential_diagnoses": [
+      "Intoleransi glukosa",
+      "DM tipe 1 onset lambat (LADA)"
+    ],
+    "management_summary": "Menjelaskan diagnosis DM, memulai terapi nonfarmakologis (diet, aktivitas fisik) dan farmakologis (metformin bila tidak kontraindikasi), menjadwalkan kontrol berkala untuk evaluasi gula darah dan skrining komplikasi, serta memberi edukasi jangka panjang.",
+    "red_flags_clinical": [
+      "Dehidrasi berat dengan napas cepat dan penurunan kesadaran",
+      "Nyeri dada atau sesak napas akut",
+      "Infeksi berat atau luka kaki gangrenosa"
+    ],
+    "learning_objectives": [
+      "Menegakkan diagnosis DM tipe 2 berdasarkan kriteria lab.",
+      "Menyusun rencana tatalaksana awal DM tipe 2 di layanan primer.",
+      "Mengkomunikasikan pentingnya kontrol jangka panjang dan pencegahan komplikasi."
+    ],
+    "scaffolding_steps": [
+      {
+        "step_id": "S1",
+        "stage": "initial_presentation",
+        "tab": "Keluhan Utama",
+        "prompt_student": [
+          "Gejala klasik apa yang menunjukkan kemungkinan DM pada pasien ini?",
+          "Data tambahan apa yang penting untuk dieksplorasi dari riwayat penyakit dahulu dan keluarga?"
+        ],
+        "expected_focus": "Trias DM klasik, faktor risiko, dan riwayat keluarga.",
+        "unlocks_next_tab": "Anamnesis Lengkap"
+      },
+      {
+        "step_id": "S2",
+        "stage": "anamnesis_detail",
+        "tab": "Anamnesis Lengkap",
+        "prompt_student": [
+          "Setelah melihat riwayat lengkap, bagaimana Anda merangkum problem representation?",
+          "Komplikasi akut atau kronik apa yang perlu disaring pada kunjungan awal?"
+        ],
+        "expected_focus": "Merumuskan masalah dan memikirkan skrining komplikasi.",
+        "unlocks_next_tab": "Pemeriksaan Fisik & Penunjang"
+      },
+      {
+        "step_id": "S3",
+        "stage": "exam_and_investigation",
+        "tab": "PF & Penunjang",
+        "prompt_student": [
+          "Apakah hasil lab ini cukup untuk menegakkan diagnosis DM tipe 2?",
+          "Pemeriksaan fisik/penujang apa yang perlu direncanakan ke depan (misalnya kaki, mata, ginjal)?"
+        ],
+        "expected_focus": "Penggunaan kriteria diagnosis dan rencana skrining komplikasi.",
+        "unlocks_next_tab": "Tata Laksana & Refleksi"
+      },
+      {
+        "step_id": "S4",
+        "stage": "management_and_reflection",
+        "tab": "Tata Laksana & Refleksi",
+        "prompt_student": [
+          "Susun rencana terapi (obat dan non-obat) untuk 3–6 bulan ke depan.",
+          "Bagaimana Anda menjelaskan target terapi (misalnya HbA1c) kepada pasien?"
+        ],
+        "expected_focus": "Perencanaan jangka menengah dan komunikasi target.",
+        "unlocks_next_tab": "Kuis & Feedback"
+      }
+    ],
+    "quiz_items": [
+      {
+        "quiz_id": "Q1",
+        "type": "single_best_answer",
+        "question": "Kriteria laboratorium yang paling tepat untuk menegakkan diagnosis DM pada pasien ini adalah:",
+        "options": {
+          "A": "GDP 110 mg/dL",
+          "B": "HbA1c 6,3%",
+          "C": "GDP ≥126 mg/dL atau GD2PP ≥200 mg/dL pada dua kali pemeriksaan",
+          "D": "Gula urine negatif"
+        },
+        "correct_option": "C",
+        "explanation": "Diagnosis DM ditegakkan dengan GDP ≥126 mg/dL atau GD2PP ≥200 mg/dL, atau HbA1c ≥6,5% pada pemeriksaan yang sahih."
+      },
+      {
+        "quiz_id": "Q2",
+        "type": "single_best_answer",
+        "question": "Obat lini pertama yang paling sering direkomendasikan untuk DM tipe 2 tanpa kontraindikasi adalah:",
+        "options": {
+          "A": "Insulin NPH",
+          "B": "Metformin",
+          "C": "Sulfonilurea saja",
+          "D": "Steroid oral dosis rendah"
+        },
+        "correct_option": "B",
+        "explanation": "Metformin adalah obat lini pertama pada DM tipe 2 kecuali ada kontraindikasi (misalnya gangguan ginjal berat)."
+      },
+      {
+        "quiz_id": "Q3",
+        "type": "single_best_answer",
+        "question": "Tujuan utama follow up jangka panjang pasien DM di layanan primer adalah:",
+        "options": {
+          "A": "Mengurangi kunjungan pasien ke fasilitas kesehatan",
+          "B": "Mendeteksi dan mencegah komplikasi makrovaskular dan mikrovaskular",
+          "C": "Mengurangi penggunaan obat agar pasien tidak bergantung",
+          "D": "Menghindari pemeriksaan laboratorium berulang"
+        },
+        "correct_option": "B",
+        "explanation": "Tujuan penting follow up adalah mencegah dan mendeteksi dini komplikasi DM."
+      }
+    ]
+  },
+
+  {
+    "case_id": "RME-04",
+    "title": "Flu yang Mengganggu Jadwal Rapat (Puskesmas)",
+    "setting": "Puskesmas",
+    "department": "IPD",
+    "skdi_condition": "Infeksi saluran napas atas (influenza ringan)",
+    "skdi_level": "4A",
+    "difficulty": "Sedang",
+    "chief_complaint": "Demam, batuk, pilek 3 hari.",
+    "synopsis": "Perempuan 26 tahun dengan demam ringan, batuk kering, pilek, nyeri tenggorok sejak 3 hari. Tidak ada sesak, nyeri dada, atau penurunan kesadaran. Banyak rekan kerja juga flu.",
+    "key_exam_findings": "TD 110/70, nadi 96, RR 20, suhu 38,1°C; faring hiperemis, paru bersih, tanpa distress napas.",
+    "key_lab_results": "Tidak dilakukan lab; klinis sesuai ISPA atas.",
+    "working_diagnosis": "Infeksi saluran napas atas non spesifik (influenza ringan).",
+    "differential_diagnoses": [
+      "Faringitis viral",
+      "COVID-19 ringan (tergantung konteks epidemi)",
+      "Rinitis alergi"
+    ],
+    "management_summary": "Terapi suportif (antipiretik, cairan cukup, istirahat), edukasi etika batuk dan penggunaan masker, serta tanda bahaya yang mengharuskan evaluasi ulang. Antibiotik tidak rutin diberikan.",
+    "red_flags_clinical": [
+      "Sesak napas atau napas cepat",
+      "Demam tinggi menetap >5 hari",
+      "Penurunan kesadaran"
+    ],
+    "learning_objectives": [
+      "Membedakan ISPA ringan dari kondisi yang membutuhkan antibiotik atau evaluasi lanjut.",
+      "Menghindari penggunaan antibiotik tidak rasional.",
+      "Memberikan edukasi tanda bahaya dan pencegahan penularan kepada pasien."
+    ],
+    "scaffolding_steps": [
+      {
+        "step_id": "S1",
+        "stage": "initial_presentation",
+        "tab": "Keluhan Utama",
+        "prompt_student": [
+          "Diagnosis apa yang langsung Anda pikirkan dari keluhan ini?",
+          "Apa tiga pertanyaan kunci untuk menyingkirkan pneumonia berat?"
+        ],
+        "expected_focus": "Membedakan ISPA atas vs pneumonia/komplikasi.",
+        "unlocks_next_tab": "Anamnesis Lengkap"
+      },
+      {
+        "step_id": "S2",
+        "stage": "exam",
+        "tab": "Pemeriksaan Fisik",
+        "prompt_student": [
+          "Temuan PF apa yang akan membuat Anda curiga pneumonia?",
+          "Apakah temuan saat ini mendukung perlunya antibiotik?"
+        ],
+        "expected_focus": "Mengaitkan PF paru dengan keputusan antibiotik.",
+        "unlocks_next_tab": "Tata Laksana"
+      },
+      {
+        "step_id": "S3",
+        "stage": "management_and_reflection",
+        "tab": "Tata Laksana & Refleksi",
+        "prompt_student": [
+          "Tuliskan rencana tata laksana dan edukasi pasien.",
+          "Jika pasien meminta antibiotik, bagaimana Anda menjelaskan keputusan klinis Anda?"
+        ],
+        "expected_focus": "Komunikasi penolakan antibiotik secara meyakinkan.",
+        "unlocks_next_tab": "Kuis & Feedback"
+      }
+    ],
+    "quiz_items": [
+      {
+        "quiz_id": "Q1",
+        "type": "single_best_answer",
+        "question": "Kapan antibiotik diperlukan pada kasus ISPA?",
+        "options": {
+          "A": "Pada semua pasien dengan batuk dan pilek",
+          "B": "Hanya jika ada bukti infeksi bakteri seperti pneumonia",
+          "C": "Jika pasien memintanya",
+          "D": "Pada demam < 2 hari"
+        },
+        "correct_option": "B",
+        "explanation": "Antibiotik hanya perlu bila ada bukti infeksi bakteri (misalnya pneumonia)."
+      },
+      {
+        "quiz_id": "Q2",
+        "type": "single_best_answer",
+        "question": "Tanda bahaya yang mengarah ke pneumonia atau komplikasi adalah:",
+        "options": {
+          "A": "Batuk kering tanpa sesak",
+          "B": "Demam 38°C selama 1 hari",
+          "C": "Sesak napas dan napas cepat",
+          "D": "Hidung tersumbat"
+        },
+        "correct_option": "C",
+        "explanation": "Sesak dan tachypnea adalah red flag yang mengharuskan evaluasi lebih lanjut."
+      },
+      {
+        "quiz_id": "Q3",
+        "type": "single_best_answer",
+        "question": "Edukasi pencegahan penularan yang paling tepat:",
+        "options": {
+          "A": "Tidak perlu masker jika hanya flu biasa",
+          "B": "Gunakan masker, etika batuk, dan cuci tangan teratur",
+          "C": "Tetap bekerja seperti biasa tanpa batasan",
+          "D": "Hanya minum vitamin sudah cukup"
+        },
+        "correct_option": "B",
+        "explanation": "Masker, etika batuk, dan cuci tangan adalah kunci pencegahan penularan ISPA."
+      }
+    ]
+  },
+
+  {
+    "case_id": "RME-05",
+    "title": "Kejang di Tengah Malam yang Membuat Panik (IGD RS)",
+    "setting": "IGD RS",
+    "department": "IKA",
+    "skdi_condition": "Kejang demam sederhana",
+    "skdi_level": "4A",
+    "difficulty": "Sedang",
+    "chief_complaint": "Anak kejang saat demam.",
+    "synopsis": "Anak laki-laki 2 tahun kejang tonik-klonik general sekitar 3 menit di rumah, saat demam 39°C, kemudian sadar kembali perlahan (fase post-iktal singkat). Sebelumnya batuk pilek ringan. Tidak ada riwayat kejang tanpa demam atau tanda meningitis.",
+    "key_exam_findings": "Saat di IGD: suhu 39,3°C, nadi 130, RR 28, anak responsif, tanpa defisit neurologis atau kaku kuduk.",
+    "key_lab_results": "Gula darah sewaktu normal; tidak ada indikasi pemeriksaan lain segera.",
+    "working_diagnosis": "Kejang demam sederhana.",
+    "differential_diagnoses": [
+      "Kejang demam kompleks",
+      "Meningitis/ensefalitis",
+      "Epilepsi yang kebetulan terjadi saat demam"
+    ],
+    "management_summary": "Stabilisasi ABC, kontrol demam, observasi di IGD, edukasi ke orang tua tentang kejang demam, tanda bahaya, dan cara pertolongan pertama di rumah. Tidak perlu pemeriksaan invasif bila tidak ada tanda infeksi SSP.",
+    "red_flags_clinical": [
+      "Kejang >15 menit",
+      "Kejang fokal atau berulang dalam 24 jam",
+      "Tanda meningitis, penurunan kesadaran"
+    ],
+    "learning_objectives": [
+      "Membedakan kejang demam sederhana dan kompleks.",
+      "Melakukan penilaian awal kejang di IGD secara sistematis.",
+      "Memberi edukasi kejang demam kepada orang tua."
+    ],
+    "scaffolding_steps": [
+      {
+        "step_id": "S1",
+        "stage": "initial_presentation",
+        "tab": "Situasi di IGD",
+        "prompt_student": [
+          "Apa prioritas utama Anda saat anak dengan kejang baru tiba di IGD?",
+          "Informasi apa yang paling penting digali dari orang tua mengenai kejang?"
+        ],
+        "expected_focus": "Penilaian ABC dan detail kejang (durasi, tipe, frekuensi).",
+        "unlocks_next_tab": "Riwayat Lengkap"
+      },
+      {
+        "step_id": "S2",
+        "stage": "exam",
+        "tab": "Pemeriksaan Fisik",
+        "prompt_student": [
+          "Tanda klinis apa yang membuat Anda curiga infeksi SSP?",
+          "Apakah pada kasus ini diperlukan pungsi lumbal? Jelaskan alasan."
+        ],
+        "expected_focus": "Menentukan kapan perlu LP dan kapan tidak.",
+        "unlocks_next_tab": "Tata Laksana & Edukasi"
+      },
+      {
+        "step_id": "S3",
+        "stage": "management_and_reflection",
+        "tab": "Tatalaksana & Edukasi",
+        "prompt_student": [
+          "Tuliskan langkah tatalaksana kejang demam sederhana di IGD.",
+          "Bagaimana Anda menjelaskan prognosis kejang demam kepada orang tua?"
+        ],
+        "expected_focus": "Tatalaksana praktis dan komunikasi menenangkan.",
+        "unlocks_next_tab": "Kuis & Feedback"
+      }
+    ],
+    "quiz_items": [
+      {
+        "quiz_id": "Q1",
+        "type": "single_best_answer",
+        "question": "Kriteria kejang demam sederhana antara lain:",
+        "options": {
+          "A": "Durasi >15 menit dan fokal",
+          "B": "Durasi <15 menit, general, tidak berulang dalam 24 jam",
+          "C": "Terjadi tanpa demam",
+          "D": "Terjadi pada anak usia >12 tahun"
+        },
+        "correct_option": "B",
+        "explanation": "Kejang demam sederhana: general, <15 menit, tidak berulang dalam 24 jam, tanpa defisit fokal."
+      },
+      {
+        "quiz_id": "Q2",
+        "type": "single_best_answer",
+        "question": "Tindakan TERPENTING saat kejang masih berlangsung:",
+        "options": {
+          "A": "Memegang erat semua ekstremitas anak",
+          "B": "Memberi minum air dingin",
+          "C": "Memastikan jalan napas terbuka dan posisi aman",
+          "D": "Segera memaksa anak berjalan"
+        },
+        "correct_option": "C",
+        "explanation": "Prioritas adalah airway dan posisi aman, bukan menahan ekstremitas atau memberi minum."
+      },
+      {
+        "quiz_id": "Q3",
+        "type": "single_best_answer",
+        "question": "Informasi edukasi yang paling tepat untuk orang tua:",
+        "options": {
+          "A": "Semua kejang demam pasti menyebabkan epilepsi",
+          "B": "Kejang demam sederhana umumnya memiliki prognosis baik",
+          "C": "Anak tidak boleh vaksin lagi",
+          "D": "Setiap demam harus langsung dirawat inap"
+        },
+        "correct_option": "B",
+        "explanation": "Kejang demam sederhana umumnya tidak menyebabkan epilepsi dan prognosis baik, tapi tetap perlu edukasi baik."
+      }
+    ]
+  },
+
+  {
+    "case_id": "RME-06",
+    "title": "Napas Pendek di Tengah Malam (IGD RS)",
+    "setting": "IGD RS",
+    "department": "IPD",
+    "skdi_condition": "Gagal jantung akut dekompensata",
+    "skdi_level": "3B",
+    "difficulty": "Berat",
+    "chief_complaint": "Sesak napas mendadak saat malam hari.",
+    "synopsis": "Laki-laki 64 tahun dengan riwayat hipertensi, DM, dan infark miokard datang dengan sesak mendadak saat tidur, orthopnea, dan batuk berbusa. Tampak gelisah.",
+    "key_exam_findings": "RR 32, nadi 110, TD 150/90, JVP meningkat, ronki basah halus di basal paru, edema tungkai.",
+    "key_lab_results": "BNP meningkat, fungsi ginjal borderline.",
+    "working_diagnosis": "Gagal jantung akut dekompensata dengan edema paru.",
+    "differential_diagnoses": [
+      "Pneumonia berat",
+      "Eksaserbasi PPOK",
+      "Emboli paru"
+    ],
+    "management_summary": "Stabilisasi airway dan oksigen, posisi head-up, diuretik IV, monitoring ketat, pertimbangkan vasodilator dan rujuk ke perawatan intensif/jantung.",
+    "red_flags_clinical": [
+      "RR >30, SpO2 rendah",
+      "Tanda syok",
+      "Penurunan kesadaran"
+    ],
+    "learning_objectives": [
+      "Mengenali gagal jantung akut pada presentasi sesak mendadak.",
+      "Membedakan HF akut dari penyebab sesak lain.",
+      "Menyusun tatalaksana awal HF akut di IGD."
+    ],
+    "scaffolding_steps": [
+      {
+        "step_id": "S1",
+        "stage": "emergency_assessment",
+        "tab": "Penilaian Gawat Darurat",
+        "prompt_student": [
+          "Apa prioritas ABC pada pasien ini?",
+          "Data cepat apa yang Anda butuhkan dalam 1–2 menit pertama?"
+        ],
+        "expected_focus": "Penilaian airway, breathing, circulation, saturasi.",
+        "unlocks_next_tab": "PF & Penunjang Awal"
+      },
+      {
+        "step_id": "S2",
+        "stage": "exam_and_investigation",
+        "tab": "PF & Penunjang",
+        "prompt_student": [
+          "Temuan apa yang mendukung gagal jantung dibanding pneumonia?",
+          "Pemeriksaan penunjang awal apa yang paling bermanfaat (misalnya foto thoraks, EKG)?"
+        ],
+        "expected_focus": "Mengaitkan temuan JVP, ronki basal, edema dengan HF.",
+        "unlocks_next_tab": "Tata Laksana"
+      },
+      {
+        "step_id": "S3",
+        "stage": "management_and_reflection",
+        "tab": "Tata Laksana & Refleksi",
+        "prompt_student": [
+          "Susun langkah terapi 0–2 jam pertama.",
+          "Bagaimana Anda memutuskan apakah pasien perlu ICU atau bisa di ruang rawat biasa?"
+        ],
+        "expected_focus": "Prioritisasi tindakan emergensi dan triase.",
+        "unlocks_next_tab": "Kuis & Feedback"
+      }
+    ],
+    "quiz_items": [
+      {
+        "quiz_id": "Q1",
+        "type": "single_best_answer",
+        "question": "Tindakan awal TERPENTING pada pasien dengan edema paru akut:",
+        "options": {
+          "A": "Memberikan cairan IV cepat",
+          "B": "Posisi head-up dan oksigen, lalu diuretik IV",
+          "C": "Memberikan antibiotik spektrum luas",
+          "D": "Menganjurkan pasien pulang dan kontrol besok"
+        },
+        "correct_option": "B",
+        "explanation": "Prioritas adalah memperbaiki oksigenasi dan mengurangi overload cairan."
+      },
+      {
+        "quiz_id": "Q2",
+        "type": "single_best_answer",
+        "question": "Temuan yang PALING mendukung gagal jantung dibanding pneumonia adalah:",
+        "options": {
+          "A": "Demam tinggi dan ronki fokal",
+          "B": "JVP meningkat, edema tungkai, ronki basal bilateral",
+          "C": "Nyeri pleuritik unilateral",
+          "D": "Batuk kering tanpa kelainan auskultasi"
+        },
+        "correct_option": "B",
+        "explanation": "Tanda overload cairan sistemik khas HF (JVP, edema)."
+      },
+      {
+        "quiz_id": "Q3",
+        "type": "single_best_answer",
+        "question": "Obat berikut yang PALING utama pada episode akut ini:",
+        "options": {
+          "A": "Furosemid IV",
+          "B": "Metformin",
+          "C": "Omeprazol",
+          "D": "Antituberkulosis"
+        },
+        "correct_option": "A",
+        "explanation": "Diuretik IV adalah terapi utama untuk dekompensasi HF dengan overload cairan."
+      }
+    ]
+  }
+]
