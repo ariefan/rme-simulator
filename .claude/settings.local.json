@@ -12,7 +12,9 @@
       "Bash(cat:*)",
       "Bash(pnpm db:seed:*)",
       "Bash(env)",
-      "Bash(timeout 120 pnpm db:seed:*)"
+      "Bash(timeout 120 pnpm db:seed:*)",
+      "Bash(pnpm run build:*)",
+      "Bash(pnpm dev)"
     ],
     "deny": [],
     "ask": []

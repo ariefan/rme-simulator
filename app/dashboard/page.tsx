@@ -12,21 +12,75 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import Link from "next/link";
-import { BookOpen, FileText } from "lucide-react";
+import { BookOpen, FileText, Loader2, Clock } from "lucide-react";
 import { toast } from "sonner";
 import { AppSecondNav } from "@/components/app-shell/app-second-nav";
 import { AppHeader } from "@/components/app-shell/app-header";
+import { Badge } from "@/components/ui/badge";
+
+type DashboardStats = {
+  completedCases: number;
+  inProgressCases: number;
+  totalCases: number;
+  averageScore: number | null;
+};
+
+type InProgressCase = {
+  id: number;
+  title: string;
+  setting: string;
+  department: string;
+  progress: number;
+  currentStep: number;
+  updatedAt: string;
+};
 
 export default function DashboardPage() {
   const router = useRouter();
   const { data: session, isPending } = useSession();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [inProgressCases, setInProgressCases] = useState<InProgressCase[]>([]);
+  const [isLoadingData, setIsLoadingData] = useState(true);
 
   useEffect(() => {
     if (!isPending && !session) {
       router.push("/login");
     }
   }, [session, isPending, router]);
+
+  useEffect(() => {
+    if (!session) return;
+
+    let isMounted = true;
+    setIsLoadingData(true);
+
+    fetch("/api/dashboard")
+      .then(async (response) => {
+        if (!isMounted) return;
+        if (!response.ok) {
+          throw new Error("Failed to fetch dashboard data");
+        }
+
+        const data = await response.json();
+        setStats(data.stats);
+        setInProgressCases(data.inProgressCases);
+      })
+      .catch((error) => {
+        if (!isMounted) return;
+        console.error("Failed to load dashboard data:", error);
+        toast.error("Gagal memuat data dashboard");
+      })
+      .finally(() => {
+        if (isMounted) {
+          setIsLoadingData(false);
+        }
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [session]);
 
   const handleSignOut = async () => {
     setIsLoggingOut(true);
@@ -93,29 +147,103 @@ export default function DashboardPage() {
               <h3 className="mb-4 text-xl font-semibold text-gray-900 dark:text-white">
                 Lanjutkan Kasus
               </h3>
-              <Card>
-                <CardContent className="flex min-h-[200px] items-center justify-center">
-                  <div className="text-center">
-                    <BookOpen
-                      className="mx-auto mb-4 h-12 w-12 text-muted-foreground"
-                    />
-                    <p className="text-lg font-medium text-gray-900 dark:text-white">
-                      Belum ada kasus yang dikerjakan
-                    </p>
-                    <p className="mt-2 text-sm text-muted-foreground">
-                      Mulai kerjakan sebuah kasus, dan progresmu akan muncul di
-                      sini.
-                    </p>
-                    <Button
-                      asChild
-                      variant="link"
-                      className="mt-1 text-primary"
+              {isLoadingData ? (
+                <Card>
+                  <CardContent className="flex min-h-[200px] items-center justify-center">
+                    <div className="text-center">
+                      <Loader2 className="mx-auto mb-4 h-12 w-12 animate-spin text-muted-foreground" />
+                      <p className="text-sm text-muted-foreground">
+                        Memuat kasus...
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
+              ) : inProgressCases.length === 0 ? (
+                <Card>
+                  <CardContent className="flex min-h-[200px] items-center justify-center">
+                    <div className="text-center">
+                      <BookOpen className="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
+                      <p className="text-lg font-medium text-gray-900 dark:text-white">
+                        Belum ada kasus yang dikerjakan
+                      </p>
+                      <p className="mt-2 text-sm text-muted-foreground">
+                        Mulai kerjakan sebuah kasus, dan progresmu akan muncul
+                        di sini.
+                      </p>
+                      <Button
+                        asChild
+                        variant="link"
+                        className="mt-1 text-primary"
+                      >
+                        <Link href="/cases">Lihat semua kasus</Link>
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ) : (
+                <div className="space-y-4">
+                  {inProgressCases.map((caseItem) => (
+                    <Card
+                      key={caseItem.id}
+                      className="hover:border-primary transition-colors"
                     >
-                      <Link href="/cases">Lihat semua kasus</Link>
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
+                      <CardHeader>
+                        <div className="flex items-start justify-between">
+                          <div className="flex-1">
+                            <CardTitle className="text-lg">
+                              {caseItem.title}
+                            </CardTitle>
+                            <CardDescription className="mt-1">
+                              {caseItem.setting} • {caseItem.department}
+                            </CardDescription>
+                          </div>
+                          <Badge variant="outline" className="ml-2">
+                            <Clock className="mr-1 h-3 w-3" />
+                            Tab {caseItem.currentStep}
+                          </Badge>
+                        </div>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between text-sm">
+                            <span className="text-muted-foreground">
+                              Progress
+                            </span>
+                            <span className="font-semibold">
+                              {caseItem.progress}%
+                            </span>
+                          </div>
+                          <div className="h-2 w-full rounded-full bg-muted">
+                            <div
+                              className="h-full rounded-full bg-primary transition-all"
+                              style={{ width: `${caseItem.progress}%` }}
+                            />
+                          </div>
+                          <div className="flex items-center justify-between pt-2">
+                            <p className="text-xs text-muted-foreground">
+                              Terakhir dikerjakan:{" "}
+                              {new Date(caseItem.updatedAt).toLocaleDateString(
+                                "id-ID",
+                                {
+                                  day: "numeric",
+                                  month: "short",
+                                  year: "numeric",
+                                }
+                              )}
+                            </p>
+                            <Button asChild size="sm">
+                              <Link href="/cases">Lanjutkan</Link>
+                            </Button>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                  <Button asChild variant="outline" className="w-full">
+                    <Link href="/cases">Lihat semua kasus</Link>
+                  </Button>
+                </div>
+              )}
             </div>
           </div>
 
@@ -132,10 +260,23 @@ export default function DashboardPage() {
                 <FileText className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">0</div>
-                <p className="text-xs text-muted-foreground">
-                  dari total 25 kasus
-                </p>
+                {isLoadingData ? (
+                  <div className="flex items-center gap-2">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span className="text-sm text-muted-foreground">
+                      Loading...
+                    </span>
+                  </div>
+                ) : (
+                  <>
+                    <div className="text-2xl font-bold">
+                      {stats?.completedCases ?? 0}
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      dari total {stats?.totalCases ?? 0} kasus
+                    </p>
+                  </>
+                )}
               </CardContent>
             </Card>
 
@@ -147,10 +288,25 @@ export default function DashboardPage() {
                 <BookOpen className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">0</div>
-                <p className="text-xs text-muted-foreground">
-                  Lanjutkan kasus terakhir yang kamu buka
-                </p>
+                {isLoadingData ? (
+                  <div className="flex items-center gap-2">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span className="text-sm text-muted-foreground">
+                      Loading...
+                    </span>
+                  </div>
+                ) : (
+                  <>
+                    <div className="text-2xl font-bold">
+                      {stats?.inProgressCases ?? 0}
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      {stats?.inProgressCases === 0
+                        ? "Belum ada kasus yang dikerjakan"
+                        : "Lanjutkan kasus terakhir yang kamu buka"}
+                    </p>
+                  </>
+                )}
               </CardContent>
             </Card>
 
@@ -174,10 +330,27 @@ export default function DashboardPage() {
                 </svg>
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">-</div>
-                <p className="text-xs text-muted-foreground">
-                  Selesaikan evaluasi untuk melihat nilainya
-                </p>
+                {isLoadingData ? (
+                  <div className="flex items-center gap-2">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span className="text-sm text-muted-foreground">
+                      Loading...
+                    </span>
+                  </div>
+                ) : (
+                  <>
+                    <div className="text-2xl font-bold">
+                      {stats?.averageScore !== null && stats?.averageScore !== undefined
+                        ? stats.averageScore.toFixed(1)
+                        : "-"}
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      {stats?.averageScore !== null && stats?.averageScore !== undefined
+                        ? "Rata-rata skor kuis"
+                        : "Selesaikan evaluasi untuk melihat nilainya"}
+                    </p>
+                  </>
+                )}
               </CardContent>
             </Card>
           </div>

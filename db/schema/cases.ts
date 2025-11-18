@@ -198,3 +198,10 @@ export const quizOptionsRelations = relations(quizOptions, ({ one }) => ({
     references: [quizItems.id],
   }),
 }));
+
+export const userProgressRelations = relations(userProgress, ({ one }) => ({
+  case: one(cases, {
+    fields: [userProgress.caseId],
+    references: [cases.id],
+  }),
+}));
